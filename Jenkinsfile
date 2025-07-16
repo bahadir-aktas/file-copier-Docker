@@ -2,8 +2,11 @@ pipeline {
     agent any
 
     parameters {
-        choice(name: 'RUN_STAGE', choices: ['ALL', 'BuildAndPush', 'BuildImagePush', 'Deploy', 'Scapy'], description: 'Select stage to run')
+        choice(name: 'RUN_STAGE',
+               choices: ['ALL', 'BuildAndPush', 'BuildImagePush', 'Deploy', 'Scapy'],
+               description: 'Select stage to run')
     }
+
 
     environment {
         ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
