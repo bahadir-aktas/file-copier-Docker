@@ -74,7 +74,7 @@ stage('Push Docker Image') {
     }
     steps {
         script {
-            withCredentials([string(credentialsId: 'docker_hub_key', variable: 'DOCKER_HUB_PASSWORD')]) {
+            withCredentials([string(credentialsId: 'docker_hub_cred', variable: 'DOCKER_HUB_PASSWORD')]) {
                 sh '''
                     set -ex  # Debug + fail on error
 
