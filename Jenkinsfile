@@ -7,10 +7,8 @@ pipeline {
 
     environment {
         PROJECT_NAME = 'file_copier_pipeline'
-        BUILD_DIR = 'build'
-        ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
         DOCKER_IMAGE = 'bahadir61/file-copier-with-docker'
-        DOCKER_CREDENTIALS_ID = 'docker_hub_key'  // Jenkins credential ID for Docker Hub
+        DOCKERFILE_DIR = 'file_copier_withDocker'  // adjust this if your Dockerfile is elsewhere
     }
 
     stages {
@@ -44,12 +42,12 @@ pipeline {
         stage('Build Docker Image') {
             when {
                 anyOf {
-                    expression { params.RUN_STAGE == 'Deploy' }
+                    expression { params.RUN_STAGE == 'Build' }
                     expression { params.RUN_STAGE == 'ALL' }
                 }
             }
             steps {
-                script {
+                dir("${DOCKERFILE_DIR}") {
                     sh "docker build -t ${DOCKER_IMAGE}:latest ."
                 }
             }
@@ -63,15 +61,22 @@ pipeline {
                 }
             }
             steps {
-                script {
-                    withCredentials([usernamePassword(credentialsId: "${DOCKER_CREDENTIALS_ID}", usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                        sh """
-                            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                            docker push ${DOCKER_IMAGE}:latest
-                            docker logout
-                        """
-                    }
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh "echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin"
+                    sh "docker push ${DOCKER_IMAGE}:latest"
                 }
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                anyOf {
+                    expression { params.RUN_STAGE == 'Deploy' }
+                    expression { params.RUN_STAGE == 'ALL' }
+                }
+            }
+            steps {
+                sh "cp target/selenium-project-1.0-SNAPSHOT.jar /var/lib/jenkins/deploy/"
             }
         }
 
