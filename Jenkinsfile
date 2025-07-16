@@ -24,12 +24,13 @@ pipeline {
             steps {
                 echo "🐳 Running Maven build inside Maven container..."
                 sh '''
-                    docker run --rm \
-                      -v $PWD:/usr/src/app \
-                      -w /usr/src/app \
-                      maven:3.9-eclipse-temurin-17 \
-                      mvn clean install
-                '''
+                     docker run --rm \
+                       -v $PWD:/usr/src/app \
+                       -v maven_cache:/root/.m2 \
+                       -w /usr/src/app \
+                       maven:3.9-eclipse-temurin-17 \
+                       mvn clean install
+                 '''
             }
         }
 
