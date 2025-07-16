@@ -65,27 +65,39 @@ pipeline {
         }
 
 
-         stage('Push Docker Image') {
-             when {
-                 anyOf {
-                     expression { params.RUN_STAGE == 'Deploy' }
-                     expression { params.RUN_STAGE == 'ALL' }
-                 }
-             }
-             steps {
-                 script {
-                     withCredentials([string(credentialsId: 'docker_hub_key', variable: 'DOCKER_HUB_PASSWORD')]) {
-                         sh '''
-                             set -x
-                             docker images
-                             echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin || exit 1
-                             docker tag bahadir61/file-copier-with-docker:latest bahadir61/file-copier-with-docker:latest
-                             docker push bahadir61/file-copier-with-docker:latest
-                         '''
-                     }
-                 }
-             }
-         }
+stage('Push Docker Image') {
+    when {
+        anyOf {
+            expression { params.RUN_STAGE == 'Deploy' }
+            expression { params.RUN_STAGE == 'ALL' }
+        }
+    }
+    steps {
+        script {
+            withCredentials([string(credentialsId: 'docker_hub_key', variable: 'DOCKER_HUB_PASSWORD')]) {
+                sh '''
+                    set -ex  # Debug + fail on error
+
+                    echo "🔑 Logging in to Docker Hub..."
+                    echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin
+
+                    echo "🔍 Verifying image exists..."
+                    docker images
+
+                    echo "🔄 Ensuring correct tag..."
+                    docker tag bahadir61/file-copier-with-docker:latest bahadir61/file-copier-with-docker:latest
+
+                    echo "🐳 Docker login status:"
+                    docker info
+
+                    echo "🚀 Pushing image..."
+                    docker push bahadir61/file-copier-with-docker:latest
+                '''
+            }
+        }
+    }
+}
+
 
 
         stage('Deploy') {
