@@ -3,16 +3,15 @@ FROM openjdk:17-slim
 # Install Python + pip + Scapy
 RUN apt-get update && \
     apt-get install -y python3 python3-pip && \
-    pip3 install scapy
+    pip3 install scapy && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Set workdir
 WORKDIR /app
 
-# Copy everything
-COPY . .
+# Copy only the built jar and scapy script
+COPY ../target/selenium-project-1.0-SNAPSHOT.jar ./app.jar
+COPY scapy_test.py .
 
-# Make script executable
 RUN chmod +x scapy_test.py
 
-# Default command (can be overridden)
-CMD ["mvn", "clean", "install"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
