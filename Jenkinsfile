@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        choice(name: 'RUN_STAGE', choices: ['ALL', 'BuildAndPush', 'Deploy', 'Scapy'], description: 'Select stage to run')
+        choice(name: 'RUN_STAGE', choices: ['ALL', 'BuildAndPush', 'BuildImagePush', 'Deploy', 'Scapy'], description: 'Select stage to run')
     }
 
     environment {
@@ -31,15 +31,15 @@ pipeline {
             }
         }
 
-        stage('Build Final Docker Image') {
+        stage('Build Docker Image') {
             when {
                 anyOf {
                     expression { params.RUN_STAGE == 'BuildAndPush' }
+                    expression { params.RUN_STAGE == 'BuildImagePush' }
                     expression { params.RUN_STAGE == 'ALL' }
                 }
             }
             steps {
-                sh 'pwd; ls -la'
                 echo "🐳 Building the runtime Docker image..."
                 sh "docker build -t ${DOCKER_IMAGE}:latest -f ${DOCKERFILE_DIR}/Dockerfile ${DOCKERFILE_DIR}"
             }
@@ -49,6 +49,7 @@ pipeline {
             when {
                 anyOf {
                     expression { params.RUN_STAGE == 'BuildAndPush' }
+                    expression { params.RUN_STAGE == 'BuildImagePush' }
                     expression { params.RUN_STAGE == 'ALL' }
                 }
             }
