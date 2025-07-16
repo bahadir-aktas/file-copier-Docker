@@ -99,23 +99,25 @@ pipeline {
             }
         }
 
-        stage('Run Scapy') {
-            when {
-                anyOf {
-                    expression { params.RUN_STAGE == 'Scapy' }
-                    expression { params.RUN_STAGE == 'ALL' }
-                }
-            }
-            steps {
-                echo "🐍 Running Scapy script inside Docker container (mounted)..."
-                sh '''
-                    docker run --rm \
-                      -v $PWD/scapy_test.py:/app/scapy_test.py \
-                      -w /app \
-                      ${DOCKER_IMAGE} python3 scapy_test.py
-                '''
-            }
-        }
+     stage('Run Scapy') {
+         when {
+             anyOf {
+                 expression { params.RUN_STAGE == 'Scapy' }
+                 expression { params.RUN_STAGE == 'ALL' }
+             }
+         }
+         steps {
+             echo "🐍 Running Scapy script inside Docker container (mounted)..."
+             sh '''
+                 docker run --rm \
+                   --entrypoint python3 \
+                   -v $PWD/scapy_test.py:/app/scapy_test.py \
+                   -w /app \
+                   ${DOCKER_IMAGE} scapy_test.py
+             '''
+         }
+     }
+
 
 
         stage('Cleanup Docker Images') {
