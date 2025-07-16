@@ -10,7 +10,7 @@ pipeline {
         BUILD_DIR = 'build'
         ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
         DOCKER_IMAGE = 'bahadir61/file-copier-with-docker'
-        DOCKERFILE_DIR = 'file_copier_withDocker'  // adjust this if your Dockerfile is elsewhere
+        DOCKERFILE_DIR = 'file_copier_withDocker'  // Ensure this is the correct relative path
     }
 
     stages {
@@ -49,7 +49,12 @@ pipeline {
                 }
             }
             steps {
-               script {
+                script {
+                    // Debugging steps
+                    sh 'pwd'  // Print current working directory
+                    sh 'ls -l'  // List files in the directory to ensure Dockerfile is there
+
+                    // Build the Docker image
                     sh "docker build -t ${DOCKER_IMAGE}:latest -f ${DOCKERFILE_DIR}/Dockerfile ${DOCKERFILE_DIR}"
                 }
             }
