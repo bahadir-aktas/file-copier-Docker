@@ -7,6 +7,8 @@ pipeline {
 
     environment {
         PROJECT_NAME = 'file_copier_pipeline'
+        BUILD_DIR = 'build'
+        ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
         DOCKER_IMAGE = 'bahadir61/file-copier-with-docker'
         DOCKERFILE_DIR = 'file_copier_withDocker'  // adjust this if your Dockerfile is elsewhere
     }
@@ -47,8 +49,8 @@ pipeline {
                 }
             }
             steps {
-                dir("${DOCKERFILE_DIR}") {
-                    sh "docker build -t ${DOCKER_IMAGE}:latest ."
+               script {
+                    sh "docker build -t ${DOCKER_IMAGE}:latest -f ${DOCKERFILE_DIR}/Dockerfile ${DOCKERFILE_DIR}"
                 }
             }
         }
