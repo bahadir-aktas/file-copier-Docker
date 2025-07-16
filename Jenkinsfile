@@ -3,10 +3,9 @@ pipeline {
 
     parameters {
         choice(name: 'RUN_STAGE',
-               choices: ['ALL', 'BuildAndPush', 'BuildImagePush', 'Deploy', 'Scapy'],
+               choices: ['ALL', 'BuildAndPush', 'Deploy', 'Scapy'], // Removed 'BuildImagePush'
                description: 'Select stage to run')
     }
-
 
     environment {
         ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
@@ -38,7 +37,6 @@ pipeline {
             when {
                 anyOf {
                     expression { params.RUN_STAGE == 'BuildAndPush' }
-                    expression { params.RUN_STAGE == 'BuildImagePush' }
                     expression { params.RUN_STAGE == 'ALL' }
                 }
             }
@@ -52,7 +50,6 @@ pipeline {
             when {
                 anyOf {
                     expression { params.RUN_STAGE == 'BuildAndPush' }
-                    expression { params.RUN_STAGE == 'BuildImagePush' }
                     expression { params.RUN_STAGE == 'ALL' }
                 }
             }
