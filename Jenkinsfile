@@ -42,7 +42,8 @@ pipeline {
             }
             steps {
                 echo "🐳 Building the runtime Docker image..."
-                sh "docker build -t ${DOCKER_IMAGE}:latest -f ${DOCKERFILE_DIR}/Dockerfile ${DOCKERFILE_DIR}"
+                sh "docker build -t ${DOCKER_IMAGE}:latest -f Dockerfile ."
+
             }
         }
 
