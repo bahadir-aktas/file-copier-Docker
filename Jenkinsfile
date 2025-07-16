@@ -107,10 +107,16 @@ pipeline {
                 }
             }
             steps {
-                echo "🐍 Running Scapy script inside Docker container..."
-                sh "docker run --rm ${DOCKER_IMAGE} python3 scapy_test.py"
+                echo "🐍 Running Scapy script inside Docker container (mounted)..."
+                sh '''
+                    docker run --rm \
+                      -v $PWD/scapy_test.py:/app/scapy_test.py \
+                      -w /app \
+                      ${DOCKER_IMAGE} python3 scapy_test.py
+                '''
             }
         }
+
 
         stage('Cleanup Docker Images') {
             steps {
