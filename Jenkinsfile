@@ -75,14 +75,18 @@ pipeline {
              steps {
                  script {
                      withCredentials([string(credentialsId: 'docker_hub_key', variable: 'DOCKER_HUB_PASSWORD')]) {
-                         sh """
-                             echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin
-                             docker push ${DOCKER_IMAGE}:latest
-                         """
+                         sh '''
+                             set -x
+                             docker images
+                             echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin || exit 1
+                             docker tag bahadir61/file-copier-with-docker:latest bahadir61/file-copier-with-docker:latest
+                             docker push bahadir61/file-copier-with-docker:latest
+                         '''
                      }
                  }
-            }
+             }
          }
+
 
         stage('Deploy') {
             when {
