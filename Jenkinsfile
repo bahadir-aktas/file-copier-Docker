@@ -41,24 +41,26 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
-            when {
-                anyOf {
-                    expression { params.RUN_STAGE == 'Build' }
-                    expression { params.RUN_STAGE == 'ALL' }
-                }
-            }
-            steps {
-                script {
-                    // Debugging steps
-                    sh 'pwd'  // Print current working directory
-                    sh 'ls -l'  // List files in the directory to ensure Dockerfile is there
+            stage('Build Docker Image') {
+                 when {
+                     anyOf {
+                         expression { params.RUN_STAGE == 'Build' }
+                         expression { params.RUN_STAGE == 'ALL' }
+                     }
+                 }
+                 steps {
+                     script {
+                         // Debugging steps
+                         sh 'pwd'  // Print current working directory
+                         sh 'ls -l'  // List files in the current directory
+                         sh 'ls -l file_copier_withDocker'  // List files inside the Dockerfile directory
 
-                    // Build the Docker image
-                    sh "docker build -t ${DOCKER_IMAGE}:latest -f ${DOCKERFILE_DIR}/Dockerfile ${DOCKERFILE_DIR}"
-                }
-            }
-        }
+                         // Build the Docker image
+                         sh "docker build -t ${DOCKER_IMAGE}:latest -f /home/bahadir/IdeaProjects/file_copier_pipeline/file_copier_docker/file_copier_withDocker/Dockerfile /home/bahadir/IdeaProjects/file_copier_pipeline/file_copier_docker/file_copier_withDocker"
+                     }
+                 }
+             }
+
 
         stage('Push Docker Image') {
             when {
