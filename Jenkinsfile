@@ -65,39 +65,34 @@ pipeline {
         }
 
 
-stage('Push Docker Image') {
-    when {
-        anyOf {
-            expression { params.RUN_STAGE == 'Deploy' }
-            expression { params.RUN_STAGE == 'ALL' }
-        }
-    }
-    steps {
-        script {
-            withCredentials([string(credentialsId: 'docker_hub_cred', variable: 'DOCKER_HUB_PASSWORD')]) {
-                sh '''
-                    set -ex  # Debug + fail on error
+        stage('Push Docker Image') {
+            when {
+                anyOf {
+                    expression { params.RUN_STAGE == 'Deploy' }
+                    expression { params.RUN_STAGE == 'ALL' }
+                }
+            }
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'docker_hub_cred', variable: 'DOCKER_HUB_PASSWORD')]) {
+                        sh '''
+                            set -ex
 
-                    echo "🔑 Logging in to Docker Hub..."
-                    echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin
+                            echo "🔑 Logging in to Docker Hub as bahadir61..."
+                            echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin
 
-                    echo "🔍 Verifying image exists..."
-                    docker images
+                            echo "🔍 Verifying local Docker images:"
+                            docker images | grep ${DOCKER_IMAGE} || echo "Image ${DOCKER_IMAGE} not found!"
 
-                    echo "🔄 Ensuring correct tag..."
-                    docker tag bahadir61/file-copier-with-docker:latest bahadir61/file-copier-with-docker:latest
+                            echo "🚀 Pushing Docker image: ${DOCKER_IMAGE}:latest"
+                            docker push ${DOCKER_IMAGE}:latest
 
-                    echo "🐳 Docker login status:"
-                    docker info
-
-                    echo "🚀 Pushing image..."
-                    docker push bahadir61/file-copier-with-docker:latest
-                '''
+                            echo "✅ Docker image pushed successfully!"
+                        '''
+                    }
+                }
             }
         }
-    }
-}
-
 
 
         stage('Deploy') {
