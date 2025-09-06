@@ -7,8 +7,8 @@ import java.io.IOException;
 public class SSHHelper {
 
     private static final String REMOTE_HOST = "localhost";
-    private static final String USERNAME = "bahadir";
-    private static final String PASSWORD = "*********";
+    private static final String USERNAME = "****";
+    private static final String PASSWORD = "****";
     private static final int PORT = 2222;
 
     public static void executeSSHCommand(String command) throws JSchException {

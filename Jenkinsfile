@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         ARTIFACT_NAME = 'selenium-project-1.0-SNAPSHOT.jar'
-        DOCKER_IMAGE = 'bahadir61/file-copier-with-docker'
+        DOCKER_IMAGE = 'file-copier-with-docker'
         DOCKERFILE_DIR = 'file_copier_withDocker'
     }
 
@@ -59,7 +59,7 @@ pipeline {
                 echo "🚀 Logging into Docker Hub and pushing image..."
                 withCredentials([string(credentialsId: 'docker_hub_cred', variable: 'DOCKER_HUB_PASSWORD')]) {
                     sh '''
-                        echo "$DOCKER_HUB_PASSWORD" | docker login -u bahadir61 --password-stdin
+                        echo "$DOCKER_HUB_PASSWORD" | docker login -u **** --password-stdin
                         docker push ${DOCKER_IMAGE}:latest
                     '''
                 }
