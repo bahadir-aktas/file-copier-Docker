@@ -2,7 +2,7 @@
 
 Bir dosyayı alıp başka bir yere kopyalayan küçük bir Java programı ve bu programı Docker içinde otomatik olarak derleyip test eden bir **Jenkins** hattı (pipeline).
 
-Amaç, "dosya gerçekten kopyalandı mı?" sorusunu elle kontrol etmek yerine bu işi otomatik hatta bırakmak.
+Amaç, "dosya gerçekten kopyalandı mı?" sorusunu elle kontrol etmek yerine bu işi Jenkins hattına bırakmak.
 
 ## Program ne yapar?
 
@@ -17,7 +17,7 @@ Projenin çalışması için gereken her şey (Java, Maven, Python, Scapy) Docke
 | Aşama | İmaj | Konteyner ne yapar? |
 |---|---|---|
 | Derleme ve test | Hazır Maven imajı (`maven:3.9-eclipse-temurin-17`) | Kodu derler, testi çalıştırır, `.jar` dosyasını üretir ve silinir |
-| Çalıştırma | Projenin kendi imajı (`file-copier-with-docker`) | Hatta ağ denemesini yapar; tek başına başlatılınca dosyayı kopyalar |
+| Çalıştırma | Projenin kendi imajı (`file-copier-with-docker`) | Jenkins hattında ağ denemesini yapar; tek başına başlatılınca dosyayı kopyalar |
 
 Projenin kendi imajı `Dockerfile` ile oluşturulur: Java 17 üzerine Python ve Scapy kurulur, derlenen program içine konur.
 
@@ -51,7 +51,7 @@ Hattı kendi Jenkins'inizde çalıştırmak için:
 
 ## Docker ile deneme
 
-Yalnız Docker kurulu olması yeterli. Komutlar proje klasöründe, PowerShell ya da Linux/macOS terminalinde çalıştırılır.
+Yalnız Docker'ın kurulu olması yeterli. Komutlar proje klasöründe, PowerShell ya da Linux/macOS terminalinde çalıştırılır.
 
 1. `ornek` adında bir klasör açıp içine `source_file.txt` adlı bir dosya koyun.
 2. Programı derleyip test edin:
@@ -73,6 +73,17 @@ Yalnız Docker kurulu olması yeterli. Komutlar proje klasöründe, PowerShell y
    ```
 
 `ornek` klasöründe `dest_file.txt` adlı kopya oluşur.
+
+## Dosyalar
+
+| Dosya | Ne işe yarar? |
+|---|---|
+| `FileCopier.java` | Kopyalama programı |
+| `FileCopierTest.java` | Otomatik test |
+| `Dockerfile` | Projenin kendi imajının tarifi |
+| `Jenkinsfile` | Jenkins hattının adımları |
+| `scapy_test.py` | Ağ paketi yakalama denemesi |
+| `SSHHelper.java` | SSH ile başka bir makinede komut çalıştırmak ve oraya dosya göndermek için yazılmış yardımcı sınıf; program ve hat şu an bunu kullanmaz |
 
 ## Teknolojiler
 
