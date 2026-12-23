@@ -57,10 +57,11 @@ pipeline {
             }
             steps {
                 echo "🚀 Logging into Docker Hub and pushing image..."
-                withCredentials([string(credentialsId: 'docker_hub_cred', variable: 'DOCKER_HUB_PASSWORD')]) {
+                withCredentials([usernamePassword(credentialsId: 'docker_hub_cred', usernameVariable: 'DOCKER_HUB_USER', passwordVariable: 'DOCKER_HUB_PASSWORD')]) {
                     sh '''
-                        echo "$DOCKER_HUB_PASSWORD" | docker login -u **** --password-stdin
-                        docker push ${DOCKER_IMAGE}:latest
+                        echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+                        docker tag ${DOCKER_IMAGE}:latest "$DOCKER_HUB_USER/${DOCKER_IMAGE}:latest"
+                        docker push "$DOCKER_HUB_USER/${DOCKER_IMAGE}:latest"
                     '''
                 }
             }

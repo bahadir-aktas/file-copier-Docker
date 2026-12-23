@@ -1,4 +1,4 @@
-FROM openjdk:17-slim
+FROM eclipse-temurin:17-jre-jammy
 
 # Install Python + pip + Scapy
 RUN apt-get update && \
